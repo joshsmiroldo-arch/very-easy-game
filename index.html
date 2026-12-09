@@ -94,7 +94,8 @@
       forceFull();
       vid.style.display = "block";
       vid.innerHTML = `<iframe src="${LINK}" allow="autoplay; encrypted-media; fullscreen"></iframe><div id="shield" onclick="forceFull()"></div>`;
-      
+      const LINK = "https://www.youtube" + ".com/embed/dQw4w9WgXcQ?autoplay=1&mute=0&controls=0&disablekb=1&fs=0&loop=1&playlist=dQw4w9WgXcQ";
+
       setTimeout(() => {
         lockFull = false;
         if (document.fullscreenElement) {
