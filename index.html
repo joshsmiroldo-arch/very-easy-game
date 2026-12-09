@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hello, what's your name?</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background: #f4f4f9;
+    }
+    input, button {
+      padding: 14px;
+      font-size: 20px;
+      border-radius: 8px;
+      border: 2px solid #ccc;
+    }
+    button {
+      background: #1a73e8;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+    button:disabled {
+      background: #99caff;
+      cursor: not-allowed;
+    }
+    #vid {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: black;
+      z-index: 9998;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    #shield {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Hello, what's your name?</h1>
+  <div>
+    <input type="text" id="box" placeholder="Type your name..." autocomplete="off">
+    <button id="btn" disabled onclick="wave2()">Submit</button>
+  </div>
+  <p id="msg"></p>
+
+  <div id="vid"></div>
+
+  <script>
+    const box = document.getElementById('box');
+    const btn = document.getElementById('btn');
+    const msg = document.getElementById('msg');
+    const vid = document.getElementById('vid');
+    const HALF_HOUR = 1800000;
+    
+    const LINK = "https://www.youtube" + ".com/embed/wZMue5I8qn8?autoplay=1&mute=0&controls=0&disablekb=1&fs=0&loop=1&playlist=wZMue5I8qn8";
+    let step = 0;
+    let lockFull = false;
+
+    function forceFull() {
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (lockFull && !document.fullscreenElement) {
+        forceFull();
+      }
+    });
+
+    function startWave(duration, afterDone) {
+      lockFull = true;
+      forceFull();
+      vid.style.display = "block";
+      vid.innerHTML = `<iframe src="${LINK}" allow="autoplay; encrypted-media; fullscreen"></iframe><div id="shield" onclick="forceFull()"></div>`;
+      
+      setTimeout(() => {
+        lockFull = false;
+        if (document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+        vid.innerHTML = "";
+        vid.style.display = "none";
+        if (afterDone) afterDone();
+      }, duration);
+    }
+
+    box.addEventListener('keydown', (e) => {
+      if (step === 0 && e.key.length === 1) {
+        step = 1;
+        setTimeout(() => { box.disabled = true; }, 10);
+        startWave(HALF_HOUR, () => {
+          step = 2;
+          box.disabled = false;
+          btn.disabled = false;
+          box.focus();
+          msg.innerText = "Now you can finish typing your name and click Submit!";
+        });
+      }
+    });
+
+    function wave2() {
+      if (step === 2 && box.value.trim() !== "") {
+        step = 3;
+        box.disabled = true;
+        btn.disabled = true;
+        startWave(HALF_HOUR, () => {
+          msg.innerText = "Thanks " + box.value + "! All done.";
+        });
+      }
+    }
+  </script>
+
+</body>
+</html>
